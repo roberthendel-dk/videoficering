@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.1
+# Dokumentation: Video-værksted 1.2
 
 [In English](documentation.md)
 
@@ -31,6 +31,25 @@
 | I dybden | 2-4 minutter | Længere fortælling med fx interviewklip |
 
 Typen styrer prompten og den anbefalede længde. Den laver ikke selv kort, grafik eller animationer. Dem laver du i søsterværktøjerne og sætter ind som billeder.
+
+## Særlige scener
+
+Vælg scenetypen øverst i scenens felter, eller skriv den i manuskriptet:
+
+```
+TAL: 120 | Der er plads til 120 både
+CITAT: Vi har glædet os i to år | Mette Måge, havnefoged
+KAPITEL: Del 1 | Derfor blev havnen lukket
+KAPITEL: Hvad sker der nu?
+```
+
+- **Stort tal** viser tallet stort med en forklaring under. Skriver du kun `TAL: Der er plads til 120 både`, finder appen selv det første tal. Kontrollér det.
+- **Citat** viser citatet med navn og titel. Appen kontrollerer ikke, om citatet er ordret.
+- **Kapitel** deler en længere video op.
+- Et billede er valgfrit og bliver gjort mørkere, så teksten kan læses.
+- **Navneskilt:** Skriv navn og titel i en almindelig scene, fx på et interviewklip. Skiltet står på skærmen i hele scenen. Fortsætter klippet i en ny scene, skal navnet skrives igen, hvis skiltet stadig skal vises.
+
+I Forklaret og I dybden beder prompten AI-tjenesten om at foreslå særlige scener, hvor de hjælper.
 
 ## Tekstens udseende
 

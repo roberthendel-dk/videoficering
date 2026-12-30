@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.1
+# Documentation: Video-værksted 1.2
 
 [På dansk](dokumentation.md)
 
@@ -31,6 +31,25 @@ Open `index.html` in Chrome or Edge on a computer. The `lib` folder must be next
 | In depth | 2-4 minutes | Longer story with interview clips, for example |
 
 The type controls the prompt and the recommended length. It does not make maps, graphics or animations. Make them in the sister tools and add them as pictures.
+
+## Special scenes
+
+Choose the type of scene at the top of the scene fields, or write it in the script:
+
+```
+NUMBER: 120 | There is room for 120 boats
+QUOTE: We have looked forward to this for two years | Mette Måge, harbour master
+CHAPTER: Part 1 | Why the harbour closed
+CHAPTER: What happens now?
+```
+
+- **Big number** shows the number large with an explanation below. If you only write `NUMBER: There is room for 120 boats`, the app picks the first number. Check it.
+- **Quote** shows the quote with name and title. The app does not check that the quote is exact.
+- **Chapter** divides a longer video.
+- A picture is optional and is made darker so that the text can be read.
+- **Name tag:** Write name and title in an ordinary scene, for example on an interview clip. The tag stays on screen for the whole scene. If the clip continues in a new scene, write the name again if the tag should still be shown.
+
+In Explained and In depth, the prompt asks the AI service to suggest special scenes where they help.
 
 ## Text appearance
 
