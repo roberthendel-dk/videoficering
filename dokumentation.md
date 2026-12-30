@@ -1,0 +1,59 @@
+# Dokumentation: Video-værksted 1.0
+
+[In English](documentation.md)
+
+Åbn `index.html` i Chrome eller Edge på en computer. Mappen `lib` skal ligge ved siden af. Appen virker uden net.
+
+## Sådan laver du en video
+
+1. Vælg format og videoens sprog.
+2. Indsæt artiklen, og tryk "Kopiér prompt", hvis du vil have hjælp fra en AI-tjeneste. Ellers skriver du selv manuskriptet. Én linje er én scene.
+3. Tryk "Del op i scener".
+4. Træk fotos og klip ind, eller tryk "Vælg filer". Flere filer bliver fordelt på de scener, der mangler et billede.
+5. Klik på det vigtigste i hvert billede, og skriv kredit.
+6. Tryk "Optag", og indtal speak til hver scene. Du kan også springe speaken over.
+7. Tryk "Lav video". Appen viser først det, du bør se efter.
+
+"Vis et eksempel" laver en opdigtet video, du kan øve dig på.
+
+## Manuskript
+
+- Rettede og flyttede linjer beholder deres billede. Bliver scener fjernet, får du det at vide først.
+- "Tjek tallet" betyder, at et tal i manuskriptet ikke står i artiklen. Appen kontrollerer ikke andet. Du skal selv læse manuskriptet igennem.
+- Indsæt ikke fortroligt materiale i en AI-tjeneste.
+
+## Fotos og klip
+
+- Fotos: JPG, PNG og WebP. HEIC virker kun, hvis browseren kan læse det. Klip: MP4, MOV og WebM. Kan et klip ikke læses, så gem det som MP4 med H.264.
+- Hvert format husker sit eget fokuspunkt.
+- "Vis hele billedet" beskærer ikke, men lægger billedet på en sløret eller ensfarvet bund.
+- Er klippet kortere end scenen, bliver sidste billede stående.
+
+## Lyd
+
+- Tavshed før og efter speaken bliver skåret fra, og lydstyrken bliver gjort ens fra scene til scene.
+- Lyden fra et klip bliver dæmpet, når scenen har speak. Musik bliver dæmpet under begge dele.
+- Der følger ingen musik med. Brug kun musik, I har ret til at bruge i video på nettet.
+
+## To sprog
+
+DA og EN øverst skifter appens sprog. Videoens sprog bliver valgt i panelet og styrer faste ord som "Foto:" og "Arkivfoto:". "Lav en engelsk udgave" beholder billeder og rækkefølge. Du skriver eller indsætter selv den nye tekst, og appen husker ikke begge udgaver på én gang. Gem derfor den første som projekt.
+
+## Gem
+
+- Det seneste arbejde bliver gemt i browseren på den computer, du bruger. Det forsvinder, hvis browserens data bliver slettet.
+- "Gem projekt" gemmer alt i én fil med endelsen `.videoprojekt`. Det er din sikkerhedskopi. Den indeholder de originale filer med skjulte oplysninger som GPS, så del den kun med dem, der må få dem.
+- Videoen og stillbilledet indeholder ikke skjulte oplysninger fra fotos.
+- "Gem udseendet som min standard" husker farver, logo og kredit til nye videoer. Logoet ligger ikke i repoet.
+- "Gem undertekster" giver en SRT-fil til YouTube, Facebook og andre.
+
+## Begrænsninger
+
+- Firefox og Safari er ikke testet. Appen laver en lille prøvefil før hver video og siger til, hvis browseren ikke kan.
+- Rigtige klip fra iPhone og Android, HDR-klip og upload til sociale medier er ikke testet.
+- På en telefon kan du rette tekst, men eksport derfra er ikke testet.
+- Lange videoer tager tid. 90 sekunder med ti fotos og tre klip tog godt to minutter på en langsom testmaskine.
+
+## Test
+
+`python3 tests/test.py` kræver Playwright, Pillow, numpy, ffmpeg og Chrome. Den laver selv sine testfiler.

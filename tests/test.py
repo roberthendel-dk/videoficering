@@ -1,0 +1,139 @@
+"""Test af Video-værksted. Kræver playwright, Pillow, numpy, ffmpeg og Chrome.
+Kør: python3 tests/test.py [mappe til filer]"""
+import json,os,re,subprocess,sys,tempfile,time,zipfile
+from pathlib import Path
+import numpy as np
+from PIL import Image,ImageDraw
+from playwright.sync_api import sync_playwright
+ROD=Path(__file__).resolve().parent.parent;UD=Path(sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp());UD.mkdir(exist_ok=True,parents=True)
+CHROME=os.environ.get('CHROME','/usr/bin/google-chrome');fejl=[];antal=0
+def ok(navn,x,info=''):
+    global antal;antal+=1
+    if not x:fejl.append(navn)
+    print(('ok    ' if x else 'FEJL  ')+navn,info,flush=True)
+def ff(*a):subprocess.run(['ffmpeg','-v','error','-y',*map(str,a)],check=True)
+def probe(f):return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(f)]))
+def billede(f,n):
+    ff('-i',f,'-vf',f"select=eq(n\\,{n})",'-frames:v',1,UD/'b.png');return np.asarray(Image.open(UD/'b.png').convert('RGB')).astype(int)
+def lyd(f):return np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(f),'-ac','1','-ar','48000','-f','f32le','-']),dtype=np.float32)
+# ---- Testfiler. Øverste halvdel rød, nederste blå, så drejning kan ses
+def rb(w,h):
+    i=Image.new('RGB',(w,h),(200,40,40));ImageDraw.Draw(i).rectangle([0,h//2,w,h],fill=(30,60,200));return i
+def filer():
+    rb(1600,1000).save(UD/'liggende.jpg',quality=92)
+    e=Image.Exif();e[0x0112]=6;e[0x010e]='HEMMELIGTEKST';e.get_ifd(0x8825).update({1:'N',2:(55.0,13.0,45.0),3:'E',4:(11.0,45.0,33.0)})
+    rb(1000,1600).rotate(90,expand=True).save(UD/'drejet.jpg',exif=e,quality=92) # gemt liggende, skal vises stående
+    rb(4800,3200).save(UD/'stort.jpg',quality=90)
+    ff('-f','lavfi','-i','color=0xc82828:s=640x360:r=30:d=4','-f','lavfi','-i','color=0x1e3cc8:s=640x360:r=30:d=4','-f','lavfi','-i','sine=880:d=4','-filter_complex','[0][1]vstack','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',UD/'klip.mp4')
+    ff('-i',UD/'klip.mp4','-vf','transpose=1','-c:v','libx264','-pix_fmt','yuv420p','-an',UD/'t.mp4')
+    ff('-display_rotation','90','-i',UD/'t.mp4','-c','copy',UD/'telefon.mov')
+    ff('-f','lavfi','-i','testsrc2=s=640x360:r=25:d=5','-f','lavfi','-i','sine=440:d=5','-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus',UD/'klip.webm')
+    for i,h in enumerate([500,700,900,1100]):ff('-f','lavfi','-i',f'sine={h}:d=2',UD/f'tone{i}.wav')
+    ff('-f','lavfi','-i','sine=200:d=3','-q:a',4,UD/'musik.mp3');ff('-f','lavfi','-i','anullsrc=r=48000:cl=mono','-t',2,UD/'tavs.wav')
+    (UD/'logo.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60"><rect width="200" height="60" fill="#00aa44"/></svg>');(UD/'ikke.jpg').write_text('ikke et billede')
+filer()
+KLIK=lambda g,a:g.click(f'#spoerg footer button:nth-child({a})')
+def saet(g,js):g.evaluate('()=>{'+js+';aendret()}')
+def ny(b,**k):
+    c=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True,locale=k.pop('locale','da-DK'),**k);g=c.new_page();g.set_default_timeout(120000);g.fejl=[];g.net=[]
+    g.on('pageerror',lambda e:g.fejl.append(str(e)));g.on('console',lambda m:g.fejl.append(m.text) if m.type=='error' else None);g.on('request',lambda r:g.net.append(r.url));aabn(g);return g
+def aabn(g):g.goto((ROD/'index.html').as_uri());g.evaluate('klar')
+def lav(g,navn):
+    g.click('#lav');g.wait_for_timeout(300)
+    with g.expect_download(timeout=280000) as d:
+        if g.evaluate("$('spoerg').open"):KLIK(g,2)
+    f=UD/navn;d.value.save_as(f);g.wait_for_function('!laver');return f,d.value.suggested_filename
+def ind(g,*n):g.evaluate('()=>{}');g.set_input_files('#fmedie',[str(UD/x) for x in n])
+def vent(g,js):g.wait_for_function(js)
+VENTETID=lambda g:g.wait_for_timeout(700)
+
+with sync_playwright() as P:
+    b=P.chromium.launch(executable_path=CHROME,args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']);print('Chrome',b.version)
+    # ---- Sprog
+    g=ny(b);r=g.evaluate('''()=>{let a=Object.keys(U.da),e=Object.keys(U.en),h=document.documentElement.outerHTML,b=[...document.querySelectorAll('[data-t],[data-p],[data-a]')].flatMap(x=>[x.dataset.t,x.dataset.p,x.dataset.a]).filter(Boolean);
+      return{ens:a.join()==e.join(),mangler:b.filter(k=>!U.da[k]),tomme:a.filter(k=>!U.da[k]||!U.en[k]),pladser:a.filter(k=>(U.da[k].match(/\\{\\d/g)||[]).sort().join()!=(U.en[k].match(/\\{\\d/g)||[]).sort().join()),ubrugt:a.filter(k=>h.split(new RegExp("['\\"]"+k+"['\\"]")).length<2&&!/^m[a-z]+|^b\\d/.test(k))}}''')
+    ok('sprog: samme nøgler, ingen tomme eller manglende',r['ens'] and not r['mangler'] and not r['tomme'] and not r['pladser'],r)
+    ok('dansk browser giver dansk',g.evaluate("document.documentElement.lang")=='da');e=ny(b,locale='en-GB');ok('engelsk browser giver engelsk',e.inner_text('#lav')=='Make video')
+    for u in('da','en'):
+        g.click(f'[data-ui={u}]');g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
+        o=g.evaluate("[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)");ok(f'knapper kan rumme teksten ({u})',not o,o)
+    g.click('[data-ui=da]')
+    # ---- Manuskript
+    ok('rens: numre, streger og citationstegn',g.evaluate(r'''rens('1. Første linje\n2. "Anden linje"\n3. **Tredje**')''')==['Første linje','Anden linje','Tredje'])
+    ok('rens: datoer bliver stående',g.evaluate(r"rens('2. maj åbner havnen\n- Den var lukket i 2 år')")==['2. maj åbner havnen','Den var lukket i 2 år'])
+    g.fill('[data-s=artikel]','Havnen fik 1.200 besøgende på to dage. Den koster 3,5 mio. kr. og åbner klokken 10.');g.fill('[data-s=manus]','1200 kom på 2 dage\nDen koster 3,5 mio.\nDer kom 85 både\nHavnen åbner klokken 10.00')
+    ok('tal, der ikke er i artiklen, bliver fundet',g.evaluate('ukendteTal(p)')==['85'],g.evaluate('ukendteTal(p)'))
+    g.click('#delop');ok('fire linjer giver fire scener',g.evaluate('p.scener.length')==4)
+    ind(g,'liggende.jpg');vent(g,'p.scener[0].medie');ids=g.evaluate('p.scener.map(s=>s.id)')
+    g.fill('[data-s=manus]','Ny første linje\n1200 kom på 2 dage\nDen koster 3,6 mio.\nDer kom 85 både\nHavnen åbner klokken 10.00');g.click('#delop')
+    ok('indsat og rettet linje flytter ikke billeder',g.evaluate('p.scener.map(s=>s.id)').__getitem__(slice(1,5))==ids and g.evaluate('!!p.scener[1].medie&&!p.scener[0].medie'))
+    g.fill('[data-s=manus]','Ny første linje');g.click('#delop');ok('fjernede scener bliver vist først',g.evaluate("$('spoerg').open") and g.locator('#liste li').count()==4);KLIK(g,1);ok('Annullér ændrer intet',g.evaluate('p.scener.length')==5)
+    g.context.grant_permissions(['clipboard-read','clipboard-write']);g.click('#prompt');VENTETID(g);x=g.evaluate('navigator.clipboard.readText()');ok('prompten indeholder artiklen og følger videoens sprog','1.200 besøgende' in x and x.startswith('Skriv'))
+    ok('ingen fejl i konsollen, del 1',not g.fejl,g.fejl)
+    # ---- Eksempel i tre formater, billede og lyd
+    g=ny(b);g.click('#eks');vent(g,'p.scener.length==5')
+    ok('eksemplet har ingen mangler',g.evaluate('mangler()')==[],g.evaluate('mangler()'))
+    for i in range(4):
+        g.evaluate(f'vaelgScene({i})');g.click('#lydfil');g.set_input_files('#flyd',str(UD/f'tone{i}.wav'));vent(g,f'p.scener[{i}].speak')
+    for f,w,h in(('9:16',1080,1920),('1:1',1080,1080),('16:9',1920,1080)):
+        g.click(f'[data-f="{f}"]');v,n=lav(g,'eksempel-'+f.replace(':','x')+'.mp4');q=probe(v);vs=[s for s in q['streams'] if s['codec_type']=='video'][0];au=[s for s in q['streams'] if s['codec_type']=='audio'][0];ial=g.evaluate('plan(p).ialt')
+        ok(f'{f}: størrelse, codec, varighed',(vs['width'],vs['height'],vs['codec_name'],au['codec_name'])==(w,h,'h264','aac') and abs(float(vs['duration'])-ial)<.05 and abs(float(vs['duration'])-float(au['duration']))<.1 and int(vs['nb_frames'])==round(ial*25),(n,vs['duration'],au['duration']))
+        ok(f'{f}: afkodes uden fejl',subprocess.run(['ffmpeg','-v','error','-i',str(v),'-f','null','-'],capture_output=True).stderr==b'')
+        for T in(1.2,round(g.evaluate('plan(p).dele[1].fra'),2)+.16,round(g.evaluate('plan(p).dele[2].fra')+.8,2)):
+            fr=round(T*25);a=billede(v,fr);px=np.array(g.evaluate(f'''()=>{{let c=new OffscreenCanvas({w},{h}),x=c.getContext('2d');tegn(x,p,{fr}/25,medier);let d=x.getImageData(0,0,{w},{h}).data,u=[];for(let i=0;i<d.length;i+=4*997)u.push(d[i],d[i+1],d[i+2]);return u}}''')).reshape(-1,3);c=a.reshape(-1,3)[::997];d=np.abs(c-px).mean();ok(f'{f}: billedet ligner visningen ved {fr/25:.2f} s',d<4,round(float(d),2))
+    s=lyd(v);D=g.evaluate('plan(p).dele.map(d=>d.fra)')
+    for i,hz in enumerate([500,700,900,1100]):
+        t0=D[i]+.2;a=s[int((t0+.3)*48000):int((t0+1.3)*48000)];top=np.argmax(np.abs(np.fft.rfft(a)))*48000/len(a);st=s[int((t0-.15)*48000):int((t0+.3)*48000)];start=np.argmax(np.abs(st)>.02)/48000-.15
+        ok(f'speak {i+1} ligger rigtigt',abs(top-hz)<8 and abs(start)<.05,(round(float(top)),round(float(start),3)))
+    ok('lyden overstyrer ikke',np.abs(s).max()<.99,round(float(np.abs(s).max()),2))
+    # ---- Klip, drejning, GPS, logo, musik
+    g=ny(b);ind(g,'liggende.jpg','drejet.jpg','stort.jpg','klip.mp4','telefon.mov','klip.webm');vent(g,'p.scener.length==6');VENTETID(g)
+    ok('store fotos bliver skaleret',g.evaluate('Math.max(medier[p.scener[2].medie].w,medier[p.scener[2].medie].h)')==3000)
+    m=g.evaluate('p.scener.map(s=>[p.filer[s.medie].w,p.filer[s.medie].h])');ok('EXIF- og videodrejning bliver fulgt',m[1]==[1000,1600] and m[4][0]==640 and m[4][1]==720,m)
+    farver=g.evaluate('''()=>p.scener.slice(0,5).map(s=>{let m=medier[s.medie],c=new OffscreenCanvas(10,10),x=c.getContext('2d');x.drawImage(m.kilde,0,0,10,10);let a=x.getImageData(5,1,1,1).data,b=x.getImageData(5,8,1,1).data;return a[0]>a[2]&&b[2]>b[0]})''');ok('rød øverst og blå nederst i alle filer',all(farver),farver)
+    ok('manglende kredit bliver meldt',sum('kredit' in x for x in g.evaluate('mangler()'))==6)
+    ind_=str(UD/'ikke.jpg');g.set_input_files('#fmedie',ind_);g.wait_for_selector('#msg:not([hidden])');ok('ulæselig fil forklares','ikke.jpg' in g.inner_text('#msg'));g.click('#msg button')
+    g.evaluate('vaelgScene(0)');g.set_input_files('#flogo',str(UD/'logo.svg'));vent(g,'p.stil.logo')
+    g.evaluate("lydtil='speak'");g.set_input_files('#flyd',str(UD/'tavs.wav'));g.wait_for_selector('#msg:not([hidden])');ok('tavs optagelse bliver afvist','ingen lyd' in g.inner_text('#msg'));g.click('#msg button')
+    g.evaluate("lydtil='musik'");g.set_input_files('#flyd',str(UD/'musik.mp3'));g.wait_for_selector('#spoerg[open]');KLIK(g,2);vent(g,'p.musik.medie')
+    saet(g,"p.scener.forEach((s,i)=>{s.tekst='Scene '+(i+1)+' på Mågeø';p.filer[s.medie].kredit='Prøve Prøvesen'});p.scener[3].varighed=6;p.scener[1].hele=true;p.stil.maerke;p.titel='Æblegrød på øen'")
+    v,n=lav(g,'klip.mp4.mp4');ok('filnavn uden særtegn',n=='aeblegroed-paa-oeen-9x16-da.mp4',n)
+    D=g.evaluate('plan(p).dele.map(d=>[d.fra,d.til])');a=billede(v,round((D[3][0]+5.5)*25));ok('klip kortere end scenen fryser sidste billede',a[300,540,0]>150 and a[1800,540,2]>150,(a[300,540].tolist(),a[1800,540].tolist()))
+    a=billede(v,round((D[4][0]+1.5)*25));ok('telefonklip vender rigtigt i videoen',a[300,540,0]>150 and a[1800,540,2]>150)
+    a=billede(v,40);ok('logoet er med i sin egen farve',np.abs(a[int(1920*.14)+20,1080-65-30]-[0,170,68]).max()<25,a[int(1920*.14)+20,1080-65-30].tolist())
+    s=lyd(v);i=int((D[3][0]+1)*48000);S=np.abs(np.fft.rfft(s[i:i+48000]));ok('klippets lyd er med, og musikken er dæmpet',S[880]>S[200]*2,(round(float(S[880])),round(float(S[200]))));i=int(1*48000);S0=np.abs(np.fft.rfft(s[i:i+48000]));ok('musikken er højere uden anden lyd',S0[200]>S[200]*2,(round(float(S0[200])),round(float(S[200]))))
+    raa=v.read_bytes();ok('ingen GPS eller fotodata i MP4',b'HEMMELIG' not in raa and b'Exif' not in raa)
+    g.evaluate('vaelgScene(1)')
+    with g.expect_download() as d:g.click('#still')
+    d.value.save_as(UD/'still.png');raa=(UD/'still.png').read_bytes();ok('stillbillede i fuld størrelse uden metadata',Image.open(UD/'still.png').size==(1080,1920) and b'HEMMELIG' not in raa and b'eXIf' not in raa)
+    # ---- Projektfil, genindlæsning, fortryd
+    NU='JSON.stringify(p,(k,v)=>v&&typeof v=="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v)';j=g.evaluate(NU)
+    with g.expect_download() as d:g.click('#gem')
+    d.value.save_as(UD/'p.videoprojekt');z=zipfile.ZipFile(UD/'p.videoprojekt');ok('projektfilen er gyldig ZIP med originalerne',z.testzip() is None and any(z.read(k)==(UD/'drejet.jpg').read_bytes() for k in z.namelist()),len(z.namelist()))
+    VENTETID(g);aabn(g);ok('genindlæsning bevarer alt',g.evaluate(NU)==j and g.evaluate('p.scener.every(s=>medier[s.medie])'))
+    q=ny(b);q.set_input_files('#fproj',str(UD/'p.videoprojekt'));vent(q,'p.scener.length==6');ok('projektfil giver samme projekt på en anden computer',q.evaluate(NU)==j)
+    d=bytearray((UD/'p.videoprojekt').read_bytes());d[len(d)//2]^=255;(UD/'fejl.videoprojekt').write_bytes(d);q.set_input_files('#fproj',str(UD/'fejl.videoprojekt'));q.wait_for_selector('#msg:not([hidden])');ok('beskadiget projekt bliver afvist, og arbejdet bliver stående','beskadiget' in q.inner_text('#msg') and q.evaluate('p.scener.length')==6)
+    g.evaluate('vaelgScene(2)');g.click('#slet');ok('slet',g.evaluate('p.scener.length')==5);g.click('#undo');ok('Fortryd bevarer alt',g.evaluate(NU)==j);g.click('[data-ui=en]');ok('skift af appens sprog ændrer ikke projektet',g.evaluate(NU)==j);g.click('[data-ui=da]')
+    # ---- To faner
+    g.wait_for_timeout(900);h=g.context.new_page();aabn(h);h.fill('[data-s=titel]','Nyere');VENTETID(h);h.wait_for_timeout(300);g.fill('[data-s=titel]','Gammel fane');VENTETID(g);g.wait_for_timeout(300);h.reload();h.evaluate('klar');ok('gammel fane overskriver ikke nyere arbejde',h.evaluate('p.titel')=='Nyere' and g.is_visible('#msg'));h.close()
+    # ---- Engelsk udgave
+    q.click('#msg button');fk=q.evaluate('p.scener.map(s=>s.medie)');q.click('#oversaet');KLIK(q,2);vent(q,"p.sprog=='en'");ok('engelsk udgave beholder billeder og viser den gamle tekst',q.evaluate('p.scener.map(s=>s.medie)')==fk and 'Mågeø' in q.inner_text('#org'));ok('uoversatte scener bliver meldt',sum('oversat' in x for x in q.evaluate('mangler()'))==6)
+    q.fill('[data-s=manus]','\n'.join(f'Scene {i} in English' for i in range(1,7)));q.click('#delop');ok('oversatte linjer følger billederne',q.evaluate('p.scener.map(s=>s.medie)')==fk and q.evaluate("p.scener.every(s=>/English/.test(s.tekst))"))
+    # ---- Undertekster
+    x=q.evaluate('srt(p)');ok('SRT',re.match(r'1\r\n00:00:00,000 --> 00:00:0\d,\d{3}\r\nScene 1 in English\r\n',x) is not None and x.count('-->')==6)
+    # ---- Optagelse og afspilning
+    g=ny(b);g.fill('[data-s=manus]','Hallo\nVerden');g.click('#delop');g.click('#optag');g.click('#ostart');vent(g,"optager?.state=='recording'");g.wait_for_timeout(2500);g.click('#ostart');vent(g,'p.scener[0].speak&&!optager');ok('optagelse af speak',g.evaluate('p.scener[0].speak.sek')>1,g.evaluate('p.scener[0].speak'));g.click('#oluk')
+    g.evaluate('nu=0');g.click('#spil');g.wait_for_timeout(1800);n=g.evaluate('nu');g.click('#spil');ok('afspilning følger uret',.8<n<2.2,round(n,2))
+    # ---- Tekst: intet må blive skåret af
+    r=g.evaluate('''()=>{let ud=[],q=structuredClone(p),T=['Æblegrød på Ærø er én café værd','Speciallægepraksisplanlægningsstabiliseringsperiode er et langt ord','Å '.repeat(150).trim(),'Kort','En meget lang linje, som fylder mere end de fleste andre linjer i et manuskript, fordi den bliver ved og ved uden at stoppe, og som derfor skal gøres mindre for at kunne være på skærmen i alle formater'];
+      for(let f in FORMAT)for(let pl of['bund','midt','top'])for(let m of['','Mærkat'])for(let x of T)for(let i of[0,1]){q.format=f;q.stil.plads=pl;q.maerke=m;q.scener.forEach(s=>s.tekst=x);let a=felt(maaler,q,i),F=FORMAT[f],[ft,fs,fb]=F.fri;if(a.L+a.b>F.w*(1-fs)+1||a.y<F.h*ft-1||a.y+a.h>F.h*(1-fb)+1)ud.push([f,pl,i,x.slice(0,20),a.g,Math.round(a.b),Math.round(a.y),Math.round(a.h)])}return ud}''');ok('teksten holder sig inden for rammen i 180 kombinationer',not r,r[:4])
+    # ---- Annullér og lav igen
+    g=ny(b);g.click('#eks');vent(g,'p.scener.length==5');g.click('#lav');vent(g,"$('bar').value>.05");g.click('#afbryd');vent(g,'!laver');ok('Annullér','annulleret' in g.inner_text('#status'));v,_=lav(g,'igen.mp4');ok('kan laves igen efter Annullér',float(probe(v)['format']['duration'])>20)
+    # ---- Tastatur og mobil
+    g.focus('#udsnit');f=g.evaluate('fokus(sc(),p.format)');g.keyboard.press('ArrowRight');ok('fokuspunkt med piletaster',g.evaluate('fokus(sc(),p.format)')[0]>f[0]);a=g.evaluate('p.scener.map(s=>s.id)');g.evaluate("document.querySelector('[data-k=frem0]').focus()");g.keyboard.press('Enter');ok('scener kan flyttes med tastatur',g.evaluate('p.scener.map(s=>s.id)')[:2]==[a[1],a[0]])
+    g.screenshot(path=UD/'skaerm.png');g.set_viewport_size({'width':375,'height':800});ok('ingen vandret rulning på mobil',g.evaluate('document.documentElement.scrollWidth')<=375,g.evaluate('document.documentElement.scrollWidth'));g.screenshot(path=UD/'mobil.png');g.set_viewport_size({'width':1280,'height':900})
+    ok('ingen fejl i konsollen',not g.fejl,g.fejl);ok('ingen kald til andre servere',all(x.startswith(('file:','blob:','data:')) for x in g.net),[x for x in g.net if not x.startswith(('file:','blob:','data:'))])
+    # ---- 90 sekunder med ti fotos og tre klip
+    g=ny(b);ind(g,*(['stort.jpg']*10),'klip.mp4','telefon.mov','klip.webm');vent(g,'p.scener.length==13');saet(g,"p.scener.forEach((s,i)=>{s.tekst='Linje '+i;s.varighed=6.75})");t0=time.time();v,_=lav(g,'lang.mp4');ok('90 sekunder med ti fotos og tre klip',float(probe(v)['format']['duration'])>89,(probe(v)['format']['duration'],'lavet på',round(time.time()-t0),'s',round(v.stat().st_size/1e6),'MB'))
+    ok('ingen fejl i konsollen, lang video',not g.fejl,g.fejl);b.close()
+print(f'\n{antal-len(fejl)} af {antal} bestået');print('Fejl:',fejl) if fejl else None;sys.exit(bool(fejl))
