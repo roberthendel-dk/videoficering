@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.2
+# Documentation: Video-værksted 1.3
 
 [På dansk](dokumentation.md)
 
@@ -55,6 +55,23 @@ In Explained and In depth, the prompt asks the AI service to suggest special sce
 
 There are four text styles: Box with edge, Line by line, White text without a box and Coloured box. Style and text size (70-140%) apply to the whole video. Long text is made smaller so that it is not cut off.
 
+## Your own layout
+
+Press "Adjust layout" below the video. Drag text, name tag, credit, label and logo into place, or select an element and use the arrow keys (Shift gives larger steps). The elements snap to the centre and the safe edges.
+
+- The placement applies to all ordinary scenes in the chosen format. "Use in the other formats too" copies it. Big numbers, quotes and chapters always stay in the middle, but follow alignment, typeface and size.
+- In 9:16, the app warns you if something is placed where social media have buttons.
+- You can also change alignment, maximum text width, rounded corners, logo size and typeface. Your own typeface can be TTF, OTF or WOFF. Only use a typeface you have the right to use, because it is included in the project file.
+- "Save layout" saves everything under a name in the browser, including colours, text style and end screen. To give the layout to a colleague, send a project file.
+
+## End screen
+
+Click "End screen" last in the row of scenes. You can change the text, the line below, credit, background, alignment, size, line and length. The background can be a colour or a photo. "Adjust layout" moves the parts separately.
+
+## AI clients
+
+Choose a client above "Copy prompt": ChatGPT, Claude, Google Gemini, Microsoft Copilot, Perplexity or Mistral Le Chat. The task is the same, but each prompt asks the client not to do what it might otherwise do, such as searching the web or answering in a separate document. You can paste the whole answer. The app finds the code block and removes source numbers.
+
 ## Photos and clips
 
 - Photos: JPG, PNG and WebP. HEIC only works if the browser can read it. Clips: MP4, MOV and WebM. If a clip cannot be read, save it as MP4 with H.264.
@@ -62,6 +79,8 @@ There are four text styles: Box with edge, Line by line, White text without a bo
 - A photo or clip can be used in several scenes. Choose it under "Use a picture or clip from the video again", or press "New scene with the same picture". The credit is shared, but each scene has its own crop and movement.
 - "Show the whole picture" does not crop, but places the picture on a blurred or plain background.
 - **Clips across several scenes:** Press "New scene where the clip continues". Picture and sound run on without a gap while the text changes. If the scene already fills the whole clip, it is split in two. The length can be changed in each scene.
+- **One clip for the whole video:** Add the clip, and press "Spread the clip across the scenes". The app divides it by how long the text or voice-over in each scene takes. Choose all scenes or only some of them. Press again if you change the texts. If the clip is too short, the last frame stands still at the end.
+- **Clip sound** can be turned off in a single scene or on all clips at once.
 - SVG graphics from the sister tools can be used as pictures and are shown whole.
 - If the clip is shorter than the scene, the last frame stays on screen.
 

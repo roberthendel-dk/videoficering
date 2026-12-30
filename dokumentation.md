@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.2
+# Dokumentation: Video-værksted 1.3
 
 [In English](documentation.md)
 
@@ -55,6 +55,23 @@ I Forklaret og I dybden beder prompten AI-tjenesten om at foreslå særlige scen
 
 Der er fire tekststile: Kasse med kant, Linje for linje, Hvid tekst uden kasse og Farvet kasse. Stil og tekststørrelse (70-140 %) gælder hele videoen. Er teksten lang, bliver den gjort mindre, så den ikke bliver skåret af.
 
+## Eget layout
+
+Tryk "Tilpas layout" under videoen. Træk tekst, navneskilt, kredit, mærkat og logo på plads, eller vælg et element og brug piletasterne (Skift giver større skridt). Elementerne klikker på plads ved midten og ved de sikre kanter.
+
+- Placeringen gælder alle almindelige scener i det valgte format. "Brug også i de andre formater" kopierer den. Store tal, citater og kapitler står altid midt på, men følger justering, skrift og størrelse.
+- I 9:16 advarer appen, hvis noget ligger, hvor sociale medier har knapper.
+- Du kan også ændre justering, største tekstbredde, runde hjørner, logoets størrelse og skrifttype. Egen skrifttype kan være TTF, OTF eller WOFF. Brug kun en skrifttype, I har ret til, for den følger med i projektfilen.
+- "Gem layout" gemmer det hele under et navn i browseren, også farver, tekststil og slutbillede. Skal en kollega have layoutet, så send en projektfil.
+
+## Slutbillede
+
+Klik på "Slutbillede" sidst i scenerækken. Du kan ændre tekst, linjen under, kredit, baggrund, justering, størrelse, streg og varighed. Baggrunden kan være en farve eller et foto. "Tilpas layout" flytter delene hver for sig.
+
+## AI-klienter
+
+Vælg klient over "Kopiér prompt": ChatGPT, Claude, Google Gemini, Microsoft Copilot, Perplexity eller Mistral Le Chat. Opgaven er den samme, men hver prompt beder klienten lade være med det, den ellers kan finde på, fx at søge på nettet eller svare i et særskilt dokument. Du kan sætte hele svaret ind. Appen finder selv kodeblokken og fjerner kildenumre.
+
 ## Fotos og klip
 
 - Fotos: JPG, PNG og WebP. HEIC virker kun, hvis browseren kan læse det. Klip: MP4, MOV og WebM. Kan et klip ikke læses, så gem det som MP4 med H.264.
@@ -62,6 +79,8 @@ Der er fire tekststile: Kasse med kant, Linje for linje, Hvid tekst uden kasse o
 - Et foto eller klip kan bruges i flere scener. Vælg det under "Brug et billede eller klip fra videoen igen", eller tryk "Ny scene med samme billede". Kreditten er fælles, men hver scene har sin egen beskæring og bevægelse.
 - "Vis hele billedet" beskærer ikke, men lægger billedet på en sløret eller ensfarvet bund.
 - **Klip over flere scener:** Tryk "Ny scene, hvor klippet fortsætter". Billede og lyd løber videre uden hul, mens teksten skifter. Fylder scenen allerede hele klippet, bliver den delt i to. Varigheden kan rettes i hver scene.
+- **Ét klip til hele videoen:** Sæt klippet ind, og tryk "Fordel klippet over scenerne". Appen deler det efter, hvor lang tid teksten eller speaken i hver scene tager. Vælg alle scener eller kun nogle af dem. Tryk igen, hvis du ændrer teksterne. Er klippet for kort, står sidste billede stille til sidst.
+- **Lyden fra klip** kan slås fra i den enkelte scene eller på alle klip på én gang.
 - SVG-grafik fra søsterværktøjerne kan bruges som billede og bliver vist hel.
 - Er klippet kortere end scenen, bliver sidste billede stående.
 
