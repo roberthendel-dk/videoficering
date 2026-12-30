@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.0
+# Documentation: Video-værksted 1.1
 
 [På dansk](dokumentation.md)
 
@@ -6,11 +6,11 @@ Open `index.html` in Chrome or Edge on a computer. The `lib` folder must be next
 
 ## How to make a video
 
-1. Choose the format and the language of the video.
+1. Choose the type of video, the format and the language.
 2. Paste the article, and press "Copy prompt" if you want help from an AI service. Otherwise, write the script yourself. One line is one scene.
 3. Press "Split into scenes".
 4. Drag in photos and clips, or press "Choose files". Several files are shared out among the scenes that have no picture.
-5. Click on the key part of each picture, and write the credit.
+5. Click on the key part of each picture, zoom in as needed, and write the credit.
 6. Press "Record", and record a voice-over for each scene. You can also skip the voice-over.
 7. Press "Make video". The app first shows what you should check.
 
@@ -22,11 +22,28 @@ Open `index.html` in Chrome or Edge on a computer. The `lib` folder must be next
 - "Check the number" means that a number in the script is not in the article. The app checks nothing else. You must read the script yourself.
 - Do not paste confidential material into an AI service.
 
+## Types of video
+
+| Type | Length | For |
+|---|---|---|
+| News | 15-30 seconds | Quick summary |
+| Explained | 45-90 seconds | Explainer with maps and graphics, for example |
+| In depth | 2-4 minutes | Longer story with interview clips, for example |
+
+The type controls the prompt and the recommended length. It does not make maps, graphics or animations. Make them in the sister tools and add them as pictures.
+
+## Text appearance
+
+There are four text styles: Box with edge, Line by line, White text without a box and Coloured box. Style and text size (70-140%) apply to the whole video. Long text is made smaller so that it is not cut off.
+
 ## Photos and clips
 
 - Photos: JPG, PNG and WebP. HEIC only works if the browser can read it. Clips: MP4, MOV and WebM. If a clip cannot be read, save it as MP4 with H.264.
-- Each format remembers its own focus point.
+- Click or drag in the picture to move the frame, and use "Zoom" to crop closer. After a click, you can also zoom with the mouse wheel or with + and -. Each format remembers its own crop.
+- A photo or clip can be used in several scenes. Choose it under "Use a picture or clip from the video again", or press "New scene with the same picture". The credit is shared, but each scene has its own crop and movement.
 - "Show the whole picture" does not crop, but places the picture on a blurred or plain background.
+- **Clips across several scenes:** Press "New scene where the clip continues". Picture and sound run on without a gap while the text changes. If the scene already fills the whole clip, it is split in two. The length can be changed in each scene.
+- SVG graphics from the sister tools can be used as pictures and are shown whole.
 - If the clip is shorter than the scene, the last frame stays on screen.
 
 ## Sound
