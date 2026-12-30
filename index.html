@@ -1,0 +1,153 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video-værksted</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7efe3;font:14px system-ui;color:#231f20}
+header{display:flex;align-items:center;gap:10px;background:#231f20;padding:15px 3%;color:white}
+strong{font-size:22px;letter-spacing:-1px}small{color:#fcf9f4;margin-right:auto}
+button,select{font:inherit;font-weight:600;border:1px solid #dcd4c8;border-radius:7px;background:white;color:#231f20;padding:10px;cursor:pointer}
+button:hover{background:#ffe3bf}button:disabled{opacity:.45;cursor:default}header button{background:#f58b1b;border:0}
+:focus-visible{outline:3px solid #f58b1b;outline-offset:2px}
+main{max-width:1000px;margin:auto;padding:18px}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+#skaerm{display:block;margin:auto;max-width:100%;max-height:72vh;box-shadow:0 3px 20px #231f2022}#tid{width:100%;accent-color:#f58b1b;margin:14px 0}
+#version{text-align:center;font-size:12px;color:#5f5852}
+</style>
+<header><strong>◈ Video-værksted</strong><small>● Offline</small><button id="lav"></button></header>
+<main><nav><select id="format"><option>9:16</option><option>1:1</option><option>16:9</option></select>
+<select id="sprog"><option value="da">Dansk</option><option value="en">English</option></select>
+<button id="spil"></button><span id="status" role="status"></span></nav>
+<canvas id="skaerm"></canvas><input id="tid" type="range" min="0" step="0.04" value="0"></main>
+<p id="version"></p>
+<script src="lib/mediabunny.js"></script>
+<script>
+'use strict';
+/* Versionsnummer og standardkredit rettes her */
+const VERSION='1.0',KREDIT='Video: Robert Hendel',FONT='Helvetica,Arial,sans-serif',FPS=25;
+const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+
+/* ---------- Sprog. Alle tekster ligger her, på begge sprog ---------- */
+const T={
+da:{lav:'Lav video',spil:'Afspil',pause:'Pause',laver:'Laver video',faerdig:'Videoen er gemt',fejl:'Videoen kunne ikke laves: ',foto:'Foto: ',arkiv:'Arkivfoto: ',illu:'Illustration: ',slut:'Læs hele historien',maerke:'Opdigtet eksempel',format:'Format',tid:'Tid i videoen',sprog:'Sprog'},
+en:{lav:'Make video',spil:'Play',pause:'Pause',laver:'Making video',faerdig:'The video has been saved',fejl:'The video could not be made: ',foto:'Photo: ',arkiv:'File photo: ',illu:'Illustration: ',slut:'Read the full story',maerke:'Fictional example',format:'Format',tid:'Time in the video',sprog:'Language'}};
+
+/* ---------- Formater. fri: andel af kanten uden tekst og logo (top, side, bund) ---------- */
+const FORMAT={'9:16':{w:1080,h:1920,fri:[.14,.06,.20]},'1:1':{w:1080,h:1080,fri:[.055,.055,.055]},'16:9':{w:1920,h:1080,fri:[.06,.045,.07]}};
+const STIL={felt:'#fcf9f4',tekst:'#231f20',accent:'#f58b1b',overgang:'bloed',slut:true};
+const OVER=.4,SLUT=2.6;
+
+/* ---------- Tid ---------- */
+const varighed=s=>s.varighed||(s.lyd?s.lyd+.4:Math.max(2.5,s.tekst.length/14+.4));
+function plan(p){let t=0,ud=p.scener.map(s=>{let v=varighed(s),r={s,fra:t,til:t+v};t+=v;return r});
+  if(p.stil.slut){ud.push({slut:true,fra:t,til:t+SLUT});t+=SLUT}return{dele:ud,ialt:Math.round(t*FPS)/FPS}}
+
+/* ---------- Tegnefunktionen. Bruges til visning, stillbillede og eksport. Afhænger kun af projekt og tid.
+   medier[id] er noget, der kan tegnes, med w og h ---------- */
+const ease=x=>1-Math.pow(1-clamp(x,0,1),3);
+function medie(ctx,m,s,F,x){
+  let f=s.fokus||[.5,.5],b=s.bevaeg||'ingen',z=b=='ind'?1+.1*x:b=='ud'?1.1-.1*x:b=='ingen'?1:1.02;
+  let k=Math.max(F.w/m.w,F.h/m.h)*z,w=m.w*k,h=m.h*k,px=F.w/2-f[0]*w,py=F.h/2-f[1]*h;
+  if(b=='venstre'||b=='hoejre'){let vej=F.w*.09;px+=(b=='venstre'?.5-x:x-.5)*vej}
+  ctx.drawImage(m.kilde,clamp(px,F.w-w,0),clamp(py,F.h-h,0),w,h);
+}
+/* Ombryder, så linjerne bliver omtrent lige lange. Klokkeslæt og tal med enhed holdes sammen */
+const bind=t=>t.trim().replace(/(klokken|kl\.|at)\s+(\d[\d.:]*)(\s+[ap]m\b)?/gi,(_,a,b,c)=>a+'\u00a0'+b+(c?'\u00a0'+c.trim():'')).replace(/(^|[ ])(\d[\d.,]*) (?=[a-zæøå%])/g,'$1$2\u00a0');
+function linjer(ctx,tekst,max){
+  let ord=bind(tekst).split(/[ \n\t]+/),del=m=>{let ud=[],l='';for(let o of ord){let n=l?l+' '+o:o;if(l&&ctx.measureText(n).width>m){ud.push(l);l=o}else l=n}ud.push(l);return ud};
+  let bedst=del(max),lo=max*.4,hi=max;
+  for(let i=0;i<9;i++){let m=(lo+hi)/2,d=del(m);if(d.length==bedst.length&&d.every(l=>ctx.measureText(l).width<=m))hi=m;else lo=m}
+  return del(hi);
+}
+function saet(ctx,tekst,max,stor,maxL){
+  for(let g=stor;;g-=2){ctx.font='bold '+g+'px '+FONT;let l=linjer(ctx,tekst,max);
+    if(g<=48||(l.length<=maxL&&l.every(x=>ctx.measureText(x).width<=max)))return{g,l,b:Math.max(...l.map(x=>ctx.measureText(x).width))}}
+}
+function etiket(ctx,t,x,y,hoejre){
+  ctx.font='28px '+FONT;let b=ctx.measureText(t).width;if(hoejre)x-=b+28;
+  ctx.fillStyle='rgba(35,31,32,.72)';ctx.fillRect(x,y,b+28,46);ctx.fillStyle='#fff';ctx.fillText(t,x+14,y+33);
+}
+function tegn(ctx,p,t,medier){
+  let F=FORMAT[p.format],{dele,ialt}=plan(p),tt=T[p.sprog],st=p.stil;
+  t=clamp(t,0,ialt-1e-6);let i=dele.findIndex(d=>t<d.til),d=dele[i],inde=t-d.fra;
+  ctx.save();ctx.setTransform(ctx.canvas.width/F.w,0,0,ctx.canvas.height/F.h,0,0);ctx.textBaseline='alphabetic';ctx.imageSmoothingQuality='high';
+  let bag=(d,t)=>{if(d.slut){ctx.fillStyle=st.felt;ctx.fillRect(0,0,F.w,F.h);return}
+    let m=medier[d.s.medie];if(m)medie(ctx,m,d.s,F,clamp((t-d.fra)/(d.til-d.fra+OVER),0,1));else{ctx.fillStyle=st.tekst;ctx.fillRect(0,0,F.w,F.h)}};
+  if(st.overgang=='bloed'&&i>0&&inde<OVER){bag(dele[i-1],t);ctx.globalAlpha=ease(inde/OVER)}
+  bag(d,t);ctx.globalAlpha=1;
+  let [ft,fs,fb]=F.fri,L=F.w*fs,R=F.w-L,O=F.h*ft,B=F.h*(1-fb),bred=F.w>F.h;
+  if(d.slut){slutbillede(ctx,p,F,inde,tt)}
+  else{
+    let s=d.s,foerst=i==0,pad=foerst?38:34,max=(bred?F.w*.56:R-L)-pad*2-14;
+    let a=saet(ctx,s.tekst,max,foerst?(bred?88:92):(bred?70:74),foerst?5:4),lh=a.g*1.16,h=a.l.length*lh+pad*2-a.g*.16,b=a.b+pad*2+14;
+    let ind=ease(inde/.45),y=B-h;
+    /* Feltet glider ind fra venstre bag en maske, så teksten aldrig flyder uden for kanten */
+    ctx.save();ctx.beginPath();ctx.rect(L,y,b*ind,h);ctx.clip();
+    ctx.fillStyle=st.felt;ctx.fillRect(L,y,b,h);ctx.fillStyle=st.accent;ctx.fillRect(L,y,14,h);
+    ctx.fillStyle=st.tekst;ctx.font='bold '+a.g+'px '+FONT;
+    a.l.forEach((l,n)=>{ctx.globalAlpha=ease((inde-.12-n*.07)/.35);ctx.fillText(l,L+14+pad,y+pad+a.g*.86+n*lh)});ctx.restore();
+    if(s.kredit)etiket(ctx,tt[s.art||'foto']+s.kredit,bred?R:L,bred?B-46:y-46-14,bred);
+    if(p.maerke)etiket(ctx,p.maerke,L,O);
+  }
+  ctx.restore();
+}
+function slutbillede(ctx,p,F,x,tt){
+  let bred=F.w>F.h,cx=F.w/2,cy=F.h*(bred?.46:.45),st=p.stil,a=ease((x-.1)/.5);ctx.globalAlpha=a;
+  let s=saet(ctx,p.sluttekst||tt.slut,F.w*.8,bred?108:96,3),lh=s.g*1.14;ctx.textAlign='center';ctx.fillStyle=st.tekst;
+  s.l.forEach((l,n)=>ctx.fillText(l,cx,cy+n*lh));let y=cy+(s.l.length-1)*lh+56,w=240*ease((x-.3)/.6);
+  ctx.fillStyle=st.accent;ctx.fillRect(cx-w/2,y,w,10);ctx.fillStyle='#5f5852';ctx.font='32px '+FONT;
+  ctx.fillText([p.kredit,p.maerke].filter(Boolean).join('  ·  '),cx,y+76);ctx.textAlign='left';ctx.globalAlpha=1;
+}
+
+/* ---------- Eksempel. Opdigtet by. Billederne tegnes af koden ---------- */
+const TEKST={da:['Havnen i Mågeby åbner igen efter to års ombygning','Molen er blevet 40 meter længere','Nu er der plads til 120 både. Før var der 85','Naboerne glæder sig, men flere frygter mere trafik','Havnen åbner lørdag klokken 10 med gratis kaffe på kajen'],
+en:['Mågeby harbour reopens after two years of rebuilding','The pier is now 40 metres longer','There is room for 120 boats, up from 85','Neighbours are pleased, but several fear more traffic','The harbour opens on Saturday at 10 am with free coffee on the quay']};
+function eksempel(sprog,format){let b=['ind','hoejre','ud','venstre','ind'],f=[[.47,.55],[.36,.5],[.52,.5],[.5,.55],[.7,.45]];
+  return{v:1,titel:'eksempel',sprog,format,kredit:KREDIT,maerke:T[sprog].maerke,stil:{...STIL},scener:TEKST[sprog].map((tekst,i)=>({tekst,medie:'eks'+i,bevaeg:b[i],fokus:f[i],art:'illu',kredit:'Video-værksted'}))}}
+function tegninger(){
+  const W=2400,H=1600,lav=fn=>{let c=new OffscreenCanvas(W,H),x=c.getContext('2d'),r=(f,a,b,w,h)=>{x.fillStyle=f;x.fillRect(a,b,w,h)},pg=(f,...q)=>{x.fillStyle=f;x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()},c0=(f,a,b,rr)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,rr,0,7);x.fill()};
+    fn(x,r,pg,c0);return{kilde:c,w:W,h:H}};
+  const boelger=(r,f,y0,y1)=>{for(let i=0;i<70;i++)r(f,(i*397)%W,y0+(i*113)%(y1-y0),70+(i*37)%130,7)};
+  const jolle=(r,pg,x,y,k,f)=>{pg(f,[x-150*k,y],[x+160*k,y],[x+115*k,y+62*k],[x-110*k,y+62*k]);r('#5b4a3c',x-6*k,y-420*k,12*k,420*k);pg('#fcf9f4',[x+14*k,y-400*k],[x+14*k,y-40*k],[x+150*k,y-40*k]);pg('#f3d9b5',[x-14*k,y-350*k],[x-14*k,y-40*k],[x-115*k,y-40*k])};
+  const hus=(r,pg,x,y,w,h,f,t)=>{r(f,x,y-h,w,h);pg(t,[x-16,y-h],[x+w/2,y-h-w*.55],[x+w+16,y-h]);for(let a=0;a<2;a++)for(let b=0;b<Math.floor(h/130);b++)r('#fcf3dc',x+w*(.18+a*.4),y-h+36+b*125,w*.22,66)};
+  return[
+  lav((x,r,pg,c)=>{r('#cfe4ea',0,0,W,H);c('#fbe3a8',1720,300,120);pg('#a9c8bd',[0,800],[500,640],[1100,780],[1700,620],[2400,780],[2400,900],[0,900]);
+    [['#c8553d',340],['#f0c05a',300],['#fcf9f4',360],['#7fa6a0',290],['#d98a5b',350],['#fcf9f4',300],['#c8553d',380],['#f0c05a',310],['#7fa6a0',340],['#fcf9f4',300],['#d98a5b',340]].forEach(([f,h],i)=>hus(r,pg,20+i*216,900,190,h,f,i%2?'#7a3b2e':'#4a4a52'));
+    r('#b9a78f',0,900,W,60);r('#8f7f6b',0,950,W,26);r('#3f7f93',0,976,W,H);boelger(r,'#5a97a9',1000,1590);jolle(r,pg,620,1180,.9,'#c8553d');jolle(r,pg,1130,1250,1.25,'#231f20');jolle(r,pg,1720,1170,.95,'#f0c05a');jolle(r,pg,2180,1230,1.05,'#fcf9f4')}),
+  lav((x,r,pg,c)=>{r('#f6dfbd',0,0,W,H);pg('#dcc39a',[0,900],[700,800],[1500,880],[2400,790],[2400,1000],[0,1000]);r('#4b8797',0,960,W,H);boelger(r,'#6aa1ae',980,1590);
+    r('#f58b1b',820,250,70,780);x.strokeStyle='#c96c0d';x.lineWidth=10;for(let y=260;y<1000;y+=75){x.beginPath();x.moveTo(820,y);x.lineTo(890,y+75);x.stroke()}r('#f58b1b',300,250,1150,52);pg('#f58b1b',[820,250],[855,110],[890,250]);r('#4a4a52',1330,302,110,90);x.strokeStyle='#4a4a52';x.lineWidth=8;x.beginPath();x.moveTo(420,302);x.lineTo(420,640);x.moveTo(855,115);x.lineTo(320,252);x.moveTo(855,115);x.lineTo(1430,252);x.stroke();r('#b9a78f',300,640,240,70);r('#231f20',760,960,200,80);
+    r('#c9b79d',0,1040,1500,110);r('#9b8a74',0,1130,1500,30);for(let i=0;i<9;i++)r('#6e6152',60+i*170,1160,44,230);r('#6e6152',1660,1060,44,330);r('#6e6152',1880,1060,44,330);r('#6e6152',2100,1060,44,330)}),
+  lav((x,r,pg,c)=>{r('#3f7f93',0,0,W,H);boelger(r,'#5594a6',0,1590);pg('#a9bf96',[0,0],[W,0],[W,250],[1900,330],[1300,280],[600,350],[0,280]);r('#d8c9ae',0,250,W,110);
+    for(let i=0;i<5;i++)r('#c9a77f',430+i*380,340,46,840);let f=['#fcf9f4','#c8553d','#f0c05a','#231f20','#fcf9f4','#7fc0b8'];
+    for(let i=0;i<5;i++)for(let j=0;j<9;j++)for(let s of[-1,1]){let y=420+j*86,a=453+i*380+s*36,b=a+s*108,m=a+s*150,k=(i*5+j*3+(s+1))%6;if((i*7+j*4+s)%11==0)continue;pg(f[k],[a,y-25],[b,y-25],[m,y],[b,y+25],[a,y+25]);r('#ffffff55',Math.min(a,b)+22,y-9,56,18)}
+    r('#8f7f6b',150,1330,2100,80);r('#b9a78f',150,1330,2100,46);r('#8f7f6b',150,360,80,1050);c('#c8553d',2230,1370,56);c('#fcf9f4',2230,1370,26)}),
+  lav((x,r,pg,c)=>{r('#dbe9ea',0,0,W,H);r('#6ba3b1',0,620,W,500);boelger(r,'#8abac5',640,1000);jolle(r,pg,420,800,.7,'#c8553d');jolle(r,pg,2020,820,.75,'#231f20');r('#cdbb9f',0,1060,W,H);for(let i=0;i<13;i++)r('#b9a689',i*200,1060,8,540);
+    let folk=[[700,'#c8553d','#5b3a29',1],[930,'#2f5d6b','#d8b06a',1.08],[1190,'#f0c05a','#2b2422',.98],[1430,'#4a4a52','#8b8b8b',1.05],[1650,'#7fa6a0','#5b3a29',.8]];
+    for(let[a,f,h,k]of folk){let y=1330;r('#33303a',a-46*k,y-230*k,40*k,230*k);r('#33303a',a+6*k,y-230*k,40*k,230*k);x.fillStyle=f;x.beginPath();x.roundRect(a-82*k,y-510*k,164*k,300*k,50*k);x.fill();c(h,a,y-570*k,58*k)}}),
+  lav((x,r,pg,c)=>{r('#2f3a5a',0,0,W,H);r('#6b5876',0,420,W,300);r('#d9825b',0,640,W,200);r('#f2b56b',0,780,W,120);c('#fbe3a8',760,880,110);r('#24405a',0,890,W,H);for(let i=0;i<16;i++)r('#e8a765',640+(i*53)%170,910+i*36,150+(i*41)%90,9);
+    pg('rgba(251,227,168,.28)',[1690,470],[0,260],[0,620]);pg('#1c2233',[1180,1240],[1500,1080],[2400,1010],[2400,1600],[1000,1600]);pg('#fcf9f4',[1600,1120],[1640,560],[1760,560],[1800,1120]);pg('#c8553d',[1618,880],[1628,730],[1772,730],[1782,880]);r('#231f20',1615,530,170,34);r('#fbe3a8',1650,430,100,100);pg('#c8553d',[1625,430],[1700,340],[1775,430]);
+    hus(r,pg,1930,1090,230,190,'#3a4260','#1c2233')})];
+}
+
+/* ---------- Eksport ---------- */
+let aacKlar;
+const aac=()=>aacKlar||=(async()=>{if(await Mediabunny.canEncodeAudio('aac'))return;
+  await new Promise((ok,nej)=>{let e=document.createElement('script');e.src='lib/mediabunny-aac-encoder.js';e.onload=ok;e.onerror=()=>nej(Error('AAC'));document.head.append(e)});MediabunnyAacEncoder.registerAacEncoder()})();
+async function eksport(p,medier,frem=()=>{}){
+  await aac();const M=Mediabunny,F=FORMAT[p.format],{ialt}=plan(p),n=Math.round(ialt*FPS),c=new OffscreenCanvas(F.w,F.h),x=c.getContext('2d',{alpha:false});
+  const ud=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()}),v=new M.CanvasSource(c,{codec:'avc',bitrate:8e6}),l=new M.AudioBufferSource({codec:'aac',bitrate:128000});
+  ud.addVideoTrack(v,{frameRate:FPS});ud.addAudioTrack(l);await ud.start();
+  const lyd=l.add(new AudioBuffer({length:Math.round(ialt*48000),numberOfChannels:2,sampleRate:48000})).then(()=>l.close());
+  /* Et helt billede ved hvert skift og efter hver overgang, ellers hænger svage spor af det forrige ved */
+  const hele=new Set(plan(p).dele.flatMap(d=>[Math.ceil(d.fra*FPS-1e-6),Math.ceil((d.fra+OVER)*FPS-1e-6)]));
+  for(let i=0;i<n;i++){tegn(x,p,i/FPS,medier);await v.add(i/FPS,1/FPS,hele.has(i)?{keyFrame:true}:undefined);if(i%10==0){frem(i/n);await new Promise(r=>setTimeout(r))}}
+  v.close();await lyd;await ud.finalize();return new Blob([ud.target.buffer],{type:'video/mp4'});
+}
+
+/* ---------- Side til første stop ---------- */
+let medier={},p,nu=0,spiller=0;tegninger().forEach((m,i)=>medier['eks'+i]=m);
+const vis=()=>{tegn($('skaerm').getContext('2d'),p,nu,medier);$('tid').value=nu};
+function stop(){cancelAnimationFrame(spiller);spiller=0;$('spil').textContent=T[p.sprog].spil}
+function ny(){p=eksempel($('sprog').value,$('format').value);let F=FORMAT[p.format],t=T[p.sprog];$('skaerm').width=F.w;$('skaerm').height=F.h;$('tid').max=plan(p).ialt;nu=Math.min(nu,plan(p).ialt);
+  document.documentElement.lang=p.sprog;$('lav').textContent=t.lav;for(let k of['format','tid','sprog'])$(k).setAttribute('aria-label',t[k]);stop();vis()}
+$('format').onchange=$('sprog').onchange=ny;$('tid').oninput=e=>{nu=+e.target.value;stop();vis()};
+$('spil').onclick=()=>{if(spiller)return stop();let ialt=plan(p).ialt;if(nu>=ialt-.05)nu=0;let t0=performance.now()-nu*1000,trin=()=>{nu=(performance.now()-t0)/1000;if(nu>=ialt){nu=ialt;vis();return stop()}vis();spiller=requestAnimationFrame(trin)};$('spil').textContent=T[p.sprog].pause;spiller=requestAnimationFrame(trin)};
+$('lav').onclick=async()=>{let t=T[p.sprog],q=structuredClone(p);stop();$('lav').disabled=true;try{let b=await eksport(q,medier,f=>$('status').textContent=t.laver+' '+Math.round(f*100)+' %'),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=q.titel+'-'+q.format.replace(':','x')+'-'+q.sprog+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('status').textContent=t.faerdig}catch(e){$('status').textContent=t.fejl+e.message}finally{$('lav').disabled=false}};
+$('version').textContent='Udviklet af RH - version '+VERSION;ny();
+</script></html>
