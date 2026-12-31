@@ -131,7 +131,7 @@ Appen kan skrive ned, hvad der bliver sagt på dansk i et klip eller en lydfil, 
 - Udskriften bliver gemt i projektet og kan gemmes som tekstfil. Lyden kan højst vare 30 minutter.
 - Laver du en engelsk udgave, bliver den danske lyd i scenerne, og du skriver selv den engelske tekst.
 
-Talegenkendelsen er [ekko-v1-tiny](https://huggingface.co/RyeAI/ekko-v1-tiny), og tegnsætningen er [ekko-pnc](https://huggingface.co/RyeAI/ekko-pnc), begge fra RyeAI. De har egne vilkår, også fra CoRal og FTSpeech, som de er trænet på. Vilkårene fra CoRal kræver blandt andet, at maskinskabt indhold bliver mærket som maskinskabt, når det bliver delt. Efter redaktionens vurdering gælder det ikke undertekster, I selv har gennemgået og rettet. Undertekster direkte fra maskinen skal mærkes. Læs vilkårene, før I bruger udskriften fast i redaktionen.
+Talegenkendelsen er [ekko-v1-tiny](https://huggingface.co/RyeAI/ekko-v1-tiny), og tegnsætningen er [ekko-pnc](https://huggingface.co/RyeAI/ekko-pnc), begge fra RyeAI. De har egne vilkår, også fra CoRal og FTSpeech, som de er trænet på. Vilkårene fra CoRal kræver blandt andet, at maskinskabt indhold bliver mærket som maskinskabt, når det bliver delt. Det gælder ikke undertekster, I selv har gennemgået og rettet. Undertekster direkte fra maskinen skal mærkes. Læs vilkårene, før I bruger udskriften fast i redaktionen.
 
 ## To sprog
 
