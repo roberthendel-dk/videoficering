@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.5
+# Documentation: Video-værksted 1.6
 
 [På dansk](dokumentation.md)
 
@@ -51,9 +51,23 @@ CHAPTER: What happens now?
 
 In Explained and In depth, the prompt asks the AI service to suggest special scenes where they help.
 
+## Templates
+
+Under "Templates", you can choose between nine ready-made looks: Classic, Split screen, Banner, Word by word, Documentary, Magazine, Poster, Calm and Telegram. The small pictures show your own scene in the chosen format. A template changes shape, typeface and movement, but not colours, logo or content. Your own placements are reset, and your own typeface is kept. Afterwards, you can change everything and save it as your own layout.
+
+With the split screen, picture and text are apart. Scenes without text on screen fill the whole picture.
+
+## Movement
+
+- **How the text appears:** slides in, fades in, rises, pops, word by word, typed as on a typewriter, or is there at once. It can also fade out again. The whole text is always visible before half of the scene has passed.
+- **Change between scenes:** soft transition, cut, push, wipe, zoom or through the edge colour. A clip that continues in the next scene gets no transition.
+- "See the movement" plays the selected scene.
+
+In big numbers, quotes and chapters, the text appears line by line when you have chosen word by word or typewriter. The text on the end screen has its own movement.
+
 ## Text appearance
 
-There are four text styles: Box with edge, Line by line, White text without a box and Coloured box. Style and text size (70-140%) apply to the whole video. Long text is made smaller so that it is not cut off.
+There are six text styles: Box with edge, Line by line, White text without a box, Coloured box, Full-width banner and Split. Style and text size (70-140%) apply to the whole video. Long text is made smaller so that it is not cut off.
 
 ## Your own layout
 

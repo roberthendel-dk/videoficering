@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.5
+# Dokumentation: Video-værksted 1.6
 
 [In English](documentation.md)
 
@@ -51,9 +51,23 @@ KAPITEL: Hvad sker der nu?
 
 I Forklaret og I dybden beder prompten AI-tjenesten om at foreslå særlige scener, hvor de hjælper.
 
+## Skabeloner
+
+Under "Skabeloner" kan du vælge mellem ni færdige udtryk: Klassisk, Delt skærm, Bjælke, Ord for ord, Dokumentar, Magasin, Plakat, Rolig og Telegram. De små billeder viser din egen scene i det valgte format. En skabelon ændrer form, skrift og bevægelse, men ikke farver, logo eller indhold. Egne placeringer bliver nulstillet, og en egen skrifttype bliver beholdt. Bagefter kan du ændre alt og gemme det som dit eget layout.
+
+Ved delt skærm står billede og tekst hver for sig. Scener uden tekst på skærmen fylder hele billedet.
+
+## Bevægelser
+
+- **Teksten kommer ind:** glider ind, toner frem, stiger op, springer frem, ord for ord, skrives som på maskine eller står der med det samme. Den kan også tone ud igen. Hele teksten er altid fremme, før halvdelen af scenen er gået.
+- **Skift mellem scener:** blød overgang, klip, skub, stryg hen over, zoom eller gennem kantfarven. Et klip, der fortsætter i næste scene, får intet skift.
+- "Se bevægelsen" afspiller den valgte scene.
+
+I store tal, citater og kapitler kommer teksten linje for linje, når du har valgt ord for ord eller skrivemaskine. Slutbilledets tekst har sin egen bevægelse.
+
 ## Tekstens udseende
 
-Der er fire tekststile: Kasse med kant, Linje for linje, Hvid tekst uden kasse og Farvet kasse. Stil og tekststørrelse (70-140 %) gælder hele videoen. Er teksten lang, bliver den gjort mindre, så den ikke bliver skåret af.
+Der er seks tekststile: Kasse med kant, Linje for linje, Hvid tekst uden kasse, Farvet kasse, Bjælke i fuld bredde og Delt. Stil og tekststørrelse (70-140 %) gælder hele videoen. Er teksten lang, bliver den gjort mindre, så den ikke bliver skåret af.
 
 ## Eget layout
 
