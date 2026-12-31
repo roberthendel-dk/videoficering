@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.3
+# Dokumentation: Video-værksted 1.4
 
 [In English](documentation.md)
 
@@ -79,6 +79,8 @@ Vælg klient over "Kopiér prompt": ChatGPT, Claude, Google Gemini, Microsoft Co
 - Et foto eller klip kan bruges i flere scener. Vælg det under "Brug et billede eller klip fra videoen igen", eller tryk "Ny scene med samme billede". Kreditten er fælles, men hver scene har sin egen beskæring og bevægelse.
 - "Vis hele billedet" beskærer ikke, men lægger billedet på en sløret eller ensfarvet bund.
 - **Klip over flere scener:** Tryk "Ny scene, hvor klippet fortsætter". Billede og lyd løber videre uden hul, mens teksten skifter. Fylder scenen allerede hele klippet, bliver den delt i to. Varigheden kan rettes i hver scene.
+- **Del et klip op i scener:** Tryk "Del klippet op i scener". Appen finder skift i billedet og pauser i talen og viser et forslag med små billeder. Vælg, hvad der skal deles efter, og hvor mange scener du vil have. Har du allerede skrevet manuskript, bliver stykkerne lagt i de næste scener, der mangler billede. Bløde overgange i klippet bliver ikke fundet, og appen ved ikke, hvad der bliver sagt. En pause kan derfor ligge midt i en sætning.
+- Scener uden tekst bliver stående, når du trykker "Del op i scener" ved manuskriptet.
 - **Ét klip til hele videoen:** Sæt klippet ind, og tryk "Fordel klippet over scenerne". Appen deler det efter, hvor lang tid teksten eller speaken i hver scene tager. Vælg alle scener eller kun nogle af dem. Tryk igen, hvis du ændrer teksterne. Er klippet for kort, står sidste billede stille til sidst.
 - **Lyden fra klip** kan slås fra i den enkelte scene eller på alle klip på én gang.
 - SVG-grafik fra søsterværktøjerne kan bruges som billede og bliver vist hel.
