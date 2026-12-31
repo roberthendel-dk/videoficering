@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.6
+# Dokumentation: Video-værksted 1.7
 
 [In English](documentation.md)
 
@@ -57,6 +57,10 @@ Under "Skabeloner" kan du vælge mellem ni færdige udtryk: Klassisk, Delt skær
 
 Ved delt skærm står billede og tekst hver for sig. Scener uden tekst på skærmen fylder hele billedet.
 
+## Alle formater på én gang
+
+"Lav video i alle tre formater" laver 9:16, 1:1 og 16:9 efter hinanden. Kontrollér beskæringen i hvert format først. Browseren kan spørge, om siden må hente flere filer. Er der en, du ikke fik, kan du hente den igen i vinduet bagefter.
+
 ## Bevægelser
 
 - **Teksten kommer ind:** glider ind, toner frem, stiger op, springer frem, ord for ord, skrives som på maskine eller står der med det samme. Den kan også tone ud igen. Hele teksten er altid fremme, før halvdelen af scenen er gået.
@@ -76,7 +80,8 @@ Tryk "Tilpas layout" under videoen. Træk tekst, navneskilt, kredit, mærkat og 
 - Placeringen gælder alle almindelige scener i det valgte format. "Brug også i de andre formater" kopierer den. Store tal, citater og kapitler står altid midt på, men følger justering, skrift og størrelse.
 - I 9:16 advarer appen, hvis noget ligger, hvor sociale medier har knapper.
 - Du kan også ændre justering, største tekstbredde, runde hjørner, logoets størrelse og skrifttype. Egen skrifttype kan være TTF, OTF eller WOFF. Brug kun en skrifttype, I har ret til, for den følger med i projektfilen.
-- "Gem layout" gemmer det hele under et navn i browseren, også farver, tekststil og slutbillede. Skal en kollega have layoutet, så send en projektfil.
+- "Gem layout" gemmer det hele under et navn i browseren, også farver, tekststil og slutbillede. Skal en kollega have layoutet, så tryk "Gem som fil" og send filen. Kollegaen trykker "Åbn layoutfil" eller trækker den ind i vinduet. Logo og egen skrifttype følger med, men ikke din kredit.
+- "Vis streg i kantfarven ved teksten" tænder og slukker for stregen i alle tekststile, særlige scener og navneskilte. Slutbilledets streg har sit eget flueben.
 
 ## Slutbillede
 

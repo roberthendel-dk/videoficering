@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.6
+# Documentation: Video-værksted 1.7
 
 [På dansk](dokumentation.md)
 
@@ -57,6 +57,10 @@ Under "Templates", you can choose between nine ready-made looks: Classic, Split 
 
 With the split screen, picture and text are apart. Scenes without text on screen fill the whole picture.
 
+## All formats at once
+
+"Make video in all three formats" makes 9:16, 1:1 and 16:9 one after the other. Check the crop in each format first. The browser may ask whether the page may download several files. If you did not get one of them, you can get it again in the window afterwards.
+
 ## Movement
 
 - **How the text appears:** slides in, fades in, rises, pops, word by word, typed as on a typewriter, or is there at once. It can also fade out again. The whole text is always visible before half of the scene has passed.
@@ -76,7 +80,8 @@ Press "Adjust layout" below the video. Drag text, name tag, credit, label and lo
 - The placement applies to all ordinary scenes in the chosen format. "Use in the other formats too" copies it. Big numbers, quotes and chapters always stay in the middle, but follow alignment, typeface and size.
 - In 9:16, the app warns you if something is placed where social media have buttons.
 - You can also change alignment, maximum text width, rounded corners, logo size and typeface. Your own typeface can be TTF, OTF or WOFF. Only use a typeface you have the right to use, because it is included in the project file.
-- "Save layout" saves everything under a name in the browser, including colours, text style and end screen. To give the layout to a colleague, send a project file.
+- "Save layout" saves everything under a name in the browser, including colours, text style and end screen. To give the layout to a colleague, press "Save as file" and send the file. The colleague presses "Open layout file" or drags it into the window. Logo and your own typeface are included, but not your credit.
+- "Show the line in the edge colour by the text" turns the line on and off in all text styles, special scenes and name tags. The line on the end screen has its own check box.
 
 ## End screen
 
