@@ -131,7 +131,7 @@ The app can write down what is said in Danish in a clip or an audio file, and tu
 - The transcript is saved in the project and can be saved as a text file. The sound can last 30 minutes at most.
 - If you make an English version, the Danish sound stays in the scenes, and you write the English text yourself.
 
-The speech recognition is [ekko-v1-tiny](https://huggingface.co/RyeAI/ekko-v1-tiny), and the punctuation is [ekko-pnc](https://huggingface.co/RyeAI/ekko-pnc), both from RyeAI. They have their own terms, including those of CoRal and FTSpeech, which they were trained on. Among other things, the CoRal terms require machine-generated content to be labelled as machine-generated when it is shared. Read the terms before regular use in the newsroom.
+The speech recognition is [ekko-v1-tiny](https://huggingface.co/RyeAI/ekko-v1-tiny), and the punctuation is [ekko-pnc](https://huggingface.co/RyeAI/ekko-pnc), both from RyeAI. They have their own terms, including those of CoRal and FTSpeech, which they were trained on. Among other things, the CoRal terms require machine-generated content to be labelled as machine-generated when it is shared. In the newsroom's assessment, this does not apply to subtitles you have checked and corrected yourselves. Subtitles straight from the machine must be labelled. Read the terms before regular use in the newsroom.
 
 ## Two languages
 
