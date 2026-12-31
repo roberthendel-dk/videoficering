@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.8
+# Documentation: Video-værksted 1.9
 
 [På dansk](dokumentation.md)
 
@@ -112,6 +112,20 @@ Choose a client above "Copy prompt": ChatGPT, Claude, Google Gemini, Microsoft C
 - Silence before and after the voice-over is trimmed, and the volume is evened out between scenes.
 - Clip sound is turned down when the scene has a voice-over. Music is turned down under both.
 - No music is included. Only use music you have the right to use in online video.
+
+## Blur and point
+
+Choose a scene with a picture or a clip. Under "Blur and point" you can choose **Blur**, **Arrow**, **Circle** or **Spotlight**. Drag the area into place in the large preview, and drag the white square to resize it.
+
+- **Blur** belongs to the file. If you use the picture in several scenes or on the end card, it is blurred everywhere. Arrows, circles and spotlights belong to the individual scene.
+- **Use a solid area for number plates and text.** In some cases, blurring can give a hint of what is behind it. A solid area cannot.
+- Make the area generously large. A face can also be recognised by hair, clothes, voice and surroundings.
+- **Clips:** Move the area at another time, and it follows in between. "Follow the subject from here" does the work for you and tells you if the subject is lost, for example when someone walks in front. Correct the area there, and follow again.
+- **Always watch the whole clip before you share it.** The automatic following can be wrong without noticing.
+- **The project file contains the original without blurring.** The finished video, the still and the subtitle file do not. The cropping area and the small pictures on the left also show the original, but only to you.
+- "Appears after" and "Disappears after" control when an arrow, circle or spotlight is shown in the scene.
+- Keyboard: The arrow keys move, Shift makes the step bigger, + and - resize, and Delete removes.
+- There can be 12 blurred areas on a file and eight arrows, circles and spotlights in a scene. In scenes with big numbers, quotes and chapters, only the blurring works.
 
 ## Transcript and subtitles
 

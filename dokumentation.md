@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.8
+# Dokumentation: Video-værksted 1.9
 
 [In English](documentation.md)
 
@@ -112,6 +112,20 @@ Vælg klient over "Kopiér prompt": ChatGPT, Claude, Google Gemini, Microsoft Co
 - Tavshed før og efter speaken bliver skåret fra, og lydstyrken bliver gjort ens fra scene til scene.
 - Lyden fra et klip bliver dæmpet, når scenen har speak. Musik bliver dæmpet under begge dele.
 - Der følger ingen musik med. Brug kun musik, I har ret til at bruge i video på nettet.
+
+## Slør og peg
+
+Vælg en scene med et billede eller et klip. Under "Slør og peg" kan du vælge **Slør**, **Pil**, **Cirkel** eller **Spotlight**. Træk feltet på plads i den store visning, og træk i den hvide firkant for at ændre størrelse.
+
+- **Slør** hører til filen. Bruger du billedet i flere scener eller på slutbilledet, er det sløret alle steder. Pile, cirkler og spotlight hører til den enkelte scene.
+- **Brug et ensfarvet felt til nummerplader og tekst.** En sløring kan i nogle tilfælde give et fingerpeg om det, der står bag. Det kan et ensfarvet felt ikke.
+- Lav feltet rigeligt stort. Et ansigt kan også genkendes på hår, tøj, stemme og omgivelser.
+- **Klip:** Flyt feltet på et andet tidspunkt, så følger det med derimellem. "Følg motivet herfra" gør arbejdet for dig og siger til, hvis motivet bliver tabt, fx når nogen går foran. Ret feltet der, og følg videre.
+- **Se altid hele klippet igennem, før du deler det.** Den automatiske følgning kan tage fejl uden at opdage det.
+- **Projektfilen indeholder originalen uden sløring.** Den færdige video, stillbilledet og undertekstfilen gør ikke. Beskæringsfeltet og de små billeder i venstre side viser også originalen, men kun for dig.
+- "Vises efter" og "Forsvinder efter" styrer, hvornår en pil, cirkel eller spotlight er fremme i scenen.
+- Tastatur: Piletasterne flytter, Shift gør skridtet større, + og - ændrer størrelsen, og Delete fjerner.
+- Der kan være 12 sløringer på en fil og otte pile, cirkler og spotlights i en scene. I scener med store tal, citater og kapitler virker kun sløringen.
 
 ## Udskrift og undertekster
 
