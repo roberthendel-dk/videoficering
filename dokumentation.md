@@ -1,8 +1,8 @@
-# Dokumentation: Video-værksted 1.7
+# Dokumentation: Video-værksted 1.8
 
 [In English](documentation.md)
 
-Åbn `index.html` i Chrome eller Edge på en computer. Mappen `lib` skal ligge ved siden af. Appen virker uden net.
+Åbn `index.html` i Chrome eller Edge på en computer. Mappen `lib` skal ligge ved siden af. Appen virker uden net. Kun udskriften af tale skal bruge nettet, første gang den bliver brugt, og den virker kun på hjemmesiden.
 
 ## Sådan laver du en video
 
@@ -113,6 +113,26 @@ Vælg klient over "Kopiér prompt": ChatGPT, Claude, Google Gemini, Microsoft Co
 - Lyden fra et klip bliver dæmpet, når scenen har speak. Musik bliver dæmpet under begge dele.
 - Der følger ingen musik med. Brug kun musik, I har ret til at bruge i video på nettet.
 
+## Udskrift og undertekster
+
+Appen kan skrive ned, hvad der bliver sagt på dansk i et klip eller en lydfil, og lave det til scener med undertekster.
+
+1. Sæt klippet eller lydfilen ind, og tryk "Skriv ned, hvad der bliver sagt". Første gang henter browseren omkring 165 MB. Lyden bliver på din computer.
+2. Tryk på tiden ud for en linje for at høre den. Ret teksten direkte i feltet.
+3. Sæt kryds ved de linjer, du vil bruge, og tryk "Lav scener".
+
+- **Lyt til alt, du bruger.** I vores prøver på oplæst dansk og taler fra Folketinget var omkring hvert tiende ord forkert. Støj, dialekt, navne og folk langt fra mikrofonen giver flere fejl. "Lyt efter" finder kun en del af dem. Citér aldrig direkte fra udskriften.
+- En linje uden tekst betyder, at der er lyd, som ikke blev forstået. Lyt, og skriv selv.
+- **Ordliste:** Skriv navne og svære ord, ét på hver linje. Appen foreslår rettelser, som du godkender med et klik. Så bliver ordet rettet i hele udskriften. Listen bliver gemt i browseren.
+- "Fjern øh og gentagelser" ændrer kun teksten og ikke lyden. Fjern krydset for at få det hele tilbage. Dine egne rettelser bliver stående.
+- Linjer lige efter hinanden bliver til én sammenhængende optagelse. Springer du linjer over, bliver der klippet.
+- Klip viser personen, mens teksten skifter. En ren lydfil kører videre hen over scenerne, og du vælger fotos til dem.
+- Appen kan ikke kende forskel på dem, der taler. Vælg selv svarene, og udelad spørgsmålene.
+- Udskriften bliver gemt i projektet og kan gemmes som tekstfil. Lyden kan højst vare 30 minutter.
+- Laver du en engelsk udgave, bliver den danske lyd i scenerne, og du skriver selv den engelske tekst.
+
+Talegenkendelsen er [ekko-v1-tiny](https://huggingface.co/RyeAI/ekko-v1-tiny), og tegnsætningen er [ekko-pnc](https://huggingface.co/RyeAI/ekko-pnc), begge fra RyeAI. De har egne vilkår, også fra CoRal og FTSpeech, som de er trænet på. Vilkårene fra CoRal kræver blandt andet, at maskinskabt indhold bliver mærket som maskinskabt, når det bliver delt. Læs vilkårene, før I bruger udskriften fast i redaktionen.
+
 ## To sprog
 
 DA og EN øverst skifter appens sprog. Videoens sprog bliver valgt i panelet og styrer faste ord som "Foto:" og "Arkivfoto:". "Lav en engelsk udgave" beholder billeder og rækkefølge. Du skriver eller indsætter selv den nye tekst, og appen husker ikke begge udgaver på én gang. Gem derfor den første som projekt.
@@ -130,8 +150,9 @@ DA og EN øverst skifter appens sprog. Videoens sprog bliver valgt i panelet og 
 - Firefox og Safari er ikke testet. Appen laver en lille prøvefil før hver video og siger til, hvis browseren ikke kan.
 - Rigtige klip fra iPhone og Android, HDR-klip og upload til sociale medier er ikke testet.
 - På en telefon kan du rette tekst, men eksport derfra er ikke testet.
+- Udskriften forstår kun dansk. En optagelse på knap fire minutter tog omkring 45 sekunder på en langsom testmaskine.
 - Lange videoer tager tid. 90 sekunder med ti fotos og tre klip tog godt to minutter på en langsom testmaskine.
 
 ## Test
 
-`python3 tests/test.py` kræver Playwright, Pillow, numpy, ffmpeg og Chrome. Den laver selv sine testfiler.
+`python3 tests/test.py` kræver Playwright, Pillow, numpy, ffmpeg og Chrome. Den laver selv sine testfiler. Ligger modellerne til talegenkendelsen i en mappe sammen med `proeve.wav` og `proeve.txt`, prøver `TALE=mappe python3 tests/test.py` også den rigtige genkendelse.

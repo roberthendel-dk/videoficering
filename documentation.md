@@ -1,8 +1,8 @@
-# Documentation: Video-værksted 1.7
+# Documentation: Video-værksted 1.8
 
 [På dansk](dokumentation.md)
 
-Open `index.html` in Chrome or Edge on a computer. The `lib` folder must be next to it. The app works offline.
+Open `index.html` in Chrome or Edge on a computer. The `lib` folder must be next to it. The app works offline. Only the transcription of speech needs the internet, the first time it is used, and it only works on the website.
 
 ## How to make a video
 
@@ -113,6 +113,26 @@ Choose a client above "Copy prompt": ChatGPT, Claude, Google Gemini, Microsoft C
 - Clip sound is turned down when the scene has a voice-over. Music is turned down under both.
 - No music is included. Only use music you have the right to use in online video.
 
+## Transcript and subtitles
+
+The app can write down what is said in Danish in a clip or an audio file, and turn it into scenes with subtitles.
+
+1. Add the clip or audio file, and press "Write down what is said". The first time, the browser downloads about 165 MB. The sound stays on your computer.
+2. Press the time next to a line to hear it. Correct the text directly in the field.
+3. Tick the lines you want to use, and press "Make scenes".
+
+- **Listen to everything you use.** In our trials with Danish read aloud and speeches from the Danish parliament, about one word in ten was wrong. Noise, dialects, names and people far from the microphone give more errors. "Listen for" only finds some of them. Never quote directly from the transcript.
+- A line without text means there is sound that was not understood. Listen, and write it yourself.
+- **Word list:** Write names and difficult words, one on each line. The app suggests corrections, which you approve with a click. The word is then corrected in the whole transcript. The list is saved in the browser.
+- "Remove øh and repetitions" only changes the text, not the sound. Untick it to get everything back. Your own corrections stay.
+- Lines that follow each other become one continuous recording. If you skip lines, there is a cut.
+- Clips show the person while the text changes. A pure audio file runs on across the scenes, and you choose photos for them.
+- The app cannot tell the speakers apart. Select the answers yourself, and leave out the questions.
+- The transcript is saved in the project and can be saved as a text file. The sound can last 30 minutes at most.
+- If you make an English version, the Danish sound stays in the scenes, and you write the English text yourself.
+
+The speech recognition is [ekko-v1-tiny](https://huggingface.co/RyeAI/ekko-v1-tiny), and the punctuation is [ekko-pnc](https://huggingface.co/RyeAI/ekko-pnc), both from RyeAI. They have their own terms, including those of CoRal and FTSpeech, which they were trained on. Among other things, the CoRal terms require machine-generated content to be labelled as machine-generated when it is shared. Read the terms before regular use in the newsroom.
+
 ## Two languages
 
 DA and EN at the top change the language of the app. The language of the video is chosen in the panel and controls fixed words such as "Photo:" and "File photo:". "Make a Danish version" and "Make an English version" keep pictures and order. You write or paste the new text yourself, and the app does not hold both versions at once. Save the first one as a project.
@@ -130,8 +150,9 @@ DA and EN at the top change the language of the app. The language of the video i
 - Firefox and Safari have not been tested. The app makes a small test file before each video and tells you if the browser cannot do it.
 - Real clips from iPhone and Android, HDR clips and upload to social media have not been tested.
 - You can edit text on a phone, but export from a phone has not been tested.
+- The transcript only understands Danish. A recording of just under four minutes took about 45 seconds on a slow test machine.
 - Long videos take time. 90 seconds with ten photos and three clips took just over two minutes on a slow test machine.
 
 ## Test
 
-`python3 tests/test.py` needs Playwright, Pillow, numpy, ffmpeg and Chrome. It makes its own test files.
+`python3 tests/test.py` needs Playwright, Pillow, numpy, ffmpeg and Chrome. It makes its own test files. If the speech recognition models are in a folder together with `proeve.wav` and `proeve.txt`, `TALE=folder python3 tests/test.py` also tests the real recognition.
