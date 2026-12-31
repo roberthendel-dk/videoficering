@@ -1,4 +1,4 @@
-# Dokumentation: Video-værksted 1.4
+# Dokumentation: Video-værksted 1.5
 
 [In English](documentation.md)
 
@@ -84,6 +84,8 @@ Vælg klient over "Kopiér prompt": ChatGPT, Claude, Google Gemini, Microsoft Co
 - **Ét klip til hele videoen:** Sæt klippet ind, og tryk "Fordel klippet over scenerne". Appen deler det efter, hvor lang tid teksten eller speaken i hver scene tager. Vælg alle scener eller kun nogle af dem. Tryk igen, hvis du ændrer teksterne. Er klippet for kort, står sidste billede stille til sidst.
 - **Lyden fra klip** kan slås fra i den enkelte scene eller på alle klip på én gang.
 - SVG-grafik fra søsterværktøjerne kan bruges som billede og bliver vist hel.
+- **Varighed for alle scener** sætter samme længde på alle scener på én gang og erstatter deres egne varigheder. Bagefter kan du give enkelte scener deres egen. Har en scene længere speak, varer den så længe som speaken. Er et klip delt efter sceneskift, flytter en fælles varighed snittene.
+- Kreditten hedder "Video:" eller "Arkivvideo:" på klip og "Foto:" eller "Arkivfoto:" på fotos. Begge kan også være illustration eller grafik.
 - Er klippet kortere end scenen, bliver sidste billede stående.
 
 ## Lyd

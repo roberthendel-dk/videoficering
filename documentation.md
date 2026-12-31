@@ -1,4 +1,4 @@
-# Documentation: Video-værksted 1.4
+# Documentation: Video-værksted 1.5
 
 [På dansk](dokumentation.md)
 
@@ -84,6 +84,8 @@ Choose a client above "Copy prompt": ChatGPT, Claude, Google Gemini, Microsoft C
 - **One clip for the whole video:** Add the clip, and press "Spread the clip across the scenes". The app divides it by how long the text or voice-over in each scene takes. Choose all scenes or only some of them. Press again if you change the texts. If the clip is too short, the last frame stands still at the end.
 - **Clip sound** can be turned off in a single scene or on all clips at once.
 - SVG graphics from the sister tools can be used as pictures and are shown whole.
+- **Length of all scenes** sets the same length for all scenes at once and replaces their own lengths. Afterwards, you can give single scenes their own. If a scene has a longer voice-over, it lasts as long as the voice-over. If a clip is divided by shot changes, a common length moves the cuts.
+- The credit says "Video:" or "File video:" on clips and "Photo:" or "File photo:" on photos. Both can also be an illustration or a graphic.
 - If the clip is shorter than the scene, the last frame stays on screen.
 
 ## Sound
